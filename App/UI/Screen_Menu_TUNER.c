@@ -148,6 +148,10 @@ void Screen_Menu_TUNER_Create(void)
 	create_vumeter_50_right_tuner();
 	create_vumeter_50_mpx_tuner();
 
+	set_vumeter_50_left_tuner(1);
+	set_vumeter_50_right_tuner(1);
+	set_vumeter_50_mpx_tuner(1);
+
 	// Buttons TUNER
 	create_buttons_tuner();
 
@@ -871,7 +875,7 @@ void create_tune_barmeter_signal(void)
 	bar_signal.rotation = 900;
 
 	barmeter_create(Tela_Menu_TUNER, &bar_signal);
-	barmeter_set(&bar_signal, 10);
+	barmeter_set(&bar_signal, 1);
 
 	bar_pilot.on       = NULL;
 	bar_pilot.last_seg = -1;
@@ -887,7 +891,7 @@ void create_tune_barmeter_signal(void)
 	bar_pilot.rotation = 900;
 
 	barmeter_create(Tela_Menu_TUNER, &bar_pilot);
-	barmeter_set(&bar_pilot, 15);
+	barmeter_set(&bar_pilot, 1);
 }
 
 void create_label_19khz(void)

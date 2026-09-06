@@ -6,4 +6,4 @@
  */
 
 
-const char* versao = {"1.0.0 (05-Set-26)"};
+const char* versao = {"1.0.0 (06-Set-26)"};
