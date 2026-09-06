@@ -487,9 +487,9 @@ void create_buttons_signal_mpx(void)
 	// Button UP
 	bt_signal_mpx_up = lv_imagebutton_create(Tela_Config_Signal);
 	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
-	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
+	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/GENERATOR/BT_UP_P.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
-	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
+	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/GENERATOR/BT_UP_P.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/GENERATOR/BT_UP.bin", NULL);
 	lv_obj_add_state(bt_signal_mpx_up, LV_IMAGEBUTTON_STATE_RELEASED);
@@ -499,9 +499,9 @@ void create_buttons_signal_mpx(void)
 	// Button DOWN
 	bt_signal_mpx_dn = lv_imagebutton_create(Tela_Config_Signal);
 	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
-	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
+	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/GENERATOR/BT_DN_P.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
-	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
+	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/GENERATOR/BT_DN_P.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
 	lv_imagebutton_set_src(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/GENERATOR/BT_DN.bin", NULL);
 	lv_obj_add_state(bt_signal_mpx_dn, LV_IMAGEBUTTON_STATE_RELEASED);

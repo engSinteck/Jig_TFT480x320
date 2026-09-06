@@ -24,15 +24,12 @@ void create_screen_pc_labels(void);
 lv_obj_t * Tela_Menu_PC = NULL;
 static lv_obj_t * img_fundo_menu_pc = NULL;
 static lv_obj_t * bt_pc_save = NULL;
-static lv_obj_t * bt_pc_in_xlr = NULL;
-static lv_obj_t * bt_pc_in_pc = NULL;
-static lv_obj_t * bt_pc_in_mp3 = NULL;
-static lv_obj_t * bt_pc_in_ble = NULL;
 static lv_obj_t * bt_pc_out_xlr = NULL;
 static lv_obj_t * bt_pc_out_pc = NULL;
 static lv_obj_t * label_screen_pc[4];
+static lv_obj_t * text_pc_xlr = NULL;
+static lv_obj_t * text_pc_pc = NULL;
 
-static uint32_t user_data_bt_in_pc = 0;
 static uint32_t user_data_bt_out_pc = 0;
 
 void Screen_Menu_PC_Create(void)
@@ -48,7 +45,7 @@ void Screen_Menu_PC_Create(void)
 	lv_obj_set_pos(img_fundo_menu_pc, 0, 0);
 
 	// Input
-	create_buttons_input_pc();
+	create_buttons_audio_input(Tela_Menu_PC);
 
 	// Buttons Output
 	create_buttons_output_pc();
@@ -96,97 +93,6 @@ void create_button_pc_save(void)
     lv_obj_align_to(text_save, bt_pc_save, LV_ALIGN_CENTER, 0, 0);
 }
 
-static void event_bt_pc_in(lv_event_t * e)
-{
-	lv_event_code_t code = lv_event_get_code(e);
-
-	if(code == LV_EVENT_CLICKED) {
-		uint32_t btn = (uint32_t)(uintptr_t)lv_event_get_user_data(e);
-
-		switch(btn) {
-			case 0:
-				lv_imagebutton_set_state(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
-				lv_imagebutton_set_state(bt_pc_in_pc,  LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_RELEASED);
-				break;
-			case 1:
-				lv_imagebutton_set_state(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_pc,  LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
-				lv_imagebutton_set_state(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_RELEASED);
-				break;
-			case 2:
-				lv_imagebutton_set_state(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_pc,  LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
-				lv_imagebutton_set_state(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_RELEASED);
-				break;
-			case 3:
-				lv_imagebutton_set_state(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_pc,  LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_RELEASED);
-				lv_imagebutton_set_state(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
-				break;
-		}
-	}
-}
-
-void create_buttons_input_pc(void)
-{
-	// XLR INPUT
-	bt_pc_in_xlr = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_XLR_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_XLR_IN_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_XLR_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_XLR_IN_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_XLR_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_XLR_IN_ON.bin", NULL);
-	user_data_bt_in_pc = 0;
-	lv_obj_add_event_cb(bt_pc_in_xlr, event_bt_pc_in, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_in_pc);
-	lv_obj_set_pos(bt_pc_in_xlr, 18, 18);
-	lv_imagebutton_set_state(bt_pc_in_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
-
-	// PC INPUT
-	bt_pc_in_pc = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_PC_INPUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_PC_INPUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_PC_INPUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_PC_INPUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_PC_INPUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_PC_INPUT_ON.bin", NULL);
-	user_data_bt_in_pc = 1;
-	lv_obj_add_event_cb(bt_pc_in_pc, event_bt_pc_in, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_in_pc);
-	lv_obj_set_pos(bt_pc_in_pc, 130, 18);
-	lv_imagebutton_set_state(bt_pc_in_pc, LV_IMAGEBUTTON_STATE_RELEASED);
-
-	// PC USB/MP3
-	bt_pc_in_mp3 = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_MP3_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_MP3_IN_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_MP3_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_MP3_IN_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_MP3_IN_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_MP3_IN_ON.bin", NULL);
-	user_data_bt_in_pc = 2;
-	lv_obj_add_event_cb(bt_pc_in_mp3, event_bt_pc_in, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_in_pc);
-	lv_obj_set_pos(bt_pc_in_mp3, 242, 18);
-	lv_imagebutton_set_state(bt_pc_in_mp3, LV_IMAGEBUTTON_STATE_RELEASED);
-
-	// PC BLUETOOTH
-	bt_pc_in_ble = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_BLUETOOTH_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_BLUETOOTH_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_BLUETOOTH_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_BLUETOOTH_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_BLUETOOTH_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_BLUETOOTH_OFF.bin", NULL);
-	user_data_bt_in_pc = 3;
-	lv_obj_add_event_cb(bt_pc_in_ble, event_bt_pc_in, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_in_pc);
-	lv_obj_set_pos(bt_pc_in_ble, 354, 18);
-	lv_imagebutton_set_state(bt_pc_in_ble, LV_IMAGEBUTTON_STATE_RELEASED);
-}
-
 static void event_bt_pc_out(lv_event_t * e)
 {
 	lv_event_code_t code = lv_event_get_code(e);
@@ -197,11 +103,15 @@ static void event_bt_pc_out(lv_event_t * e)
 		switch(btn) {
 			case 0:
 				lv_imagebutton_set_state(bt_pc_out_xlr,  LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
+				lv_obj_set_style_text_color(text_pc_xlr, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 				lv_imagebutton_set_state(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_RELEASED);
+				lv_obj_set_style_text_color(text_pc_pc, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 				break;
 			case 1:
 				lv_imagebutton_set_state(bt_pc_out_xlr,  LV_IMAGEBUTTON_STATE_RELEASED);
+				lv_obj_set_style_text_color(text_pc_xlr, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 				lv_imagebutton_set_state(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
+				lv_obj_set_style_text_color(text_pc_pc, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 				break;
 		}
 	}
@@ -211,29 +121,49 @@ void create_buttons_output_pc(void)
 {
 	// XLR OUTPUT
 	bt_pc_out_xlr = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
 	user_data_bt_out_pc = 0;
 	lv_obj_add_event_cb(bt_pc_out_xlr, event_bt_pc_out, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_out_pc);
 	lv_obj_set_pos(bt_pc_out_xlr, 12, 266);
 	lv_imagebutton_set_state(bt_pc_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
 
+	// Text
+    text_pc_xlr = lv_label_create(bt_pc_out_xlr);
+    lv_obj_set_width(text_pc_xlr, LV_SIZE_CONTENT);
+    lv_obj_set_height(text_pc_xlr, LV_SIZE_CONTENT);
+    lv_label_set_text(text_pc_xlr, "XLR\nOUT");
+    lv_obj_set_style_text_color(text_pc_xlr, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(text_pc_xlr, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(text_pc_xlr, &Neue_Medium_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_align_to(text_pc_xlr, bt_pc_out_xlr, LV_ALIGN_CENTER, 0, 0);
+
 	// XLR OUTPUT
 	bt_pc_out_pc = lv_imagebutton_create(Tela_Menu_PC);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
 	user_data_bt_out_pc = 1;
 	lv_obj_add_event_cb(bt_pc_out_pc, event_bt_pc_out, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_out_pc);
 	lv_obj_set_pos(bt_pc_out_pc, 124, 266);
 	lv_imagebutton_set_state(bt_pc_out_pc, LV_IMAGEBUTTON_STATE_RELEASED);
+
+	// Text
+    text_pc_pc = lv_label_create(bt_pc_out_pc);
+    lv_obj_set_width(text_pc_pc, LV_SIZE_CONTENT);
+    lv_obj_set_height(text_pc_pc, LV_SIZE_CONTENT);
+    lv_label_set_text(text_pc_pc, "PC");
+    lv_obj_set_style_text_color(text_pc_pc, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(text_pc_pc, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(text_pc_pc, &Neue_Medium_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_align_to(text_pc_pc, bt_pc_out_pc, LV_ALIGN_CENTER, 0, 0);
 }
 
 void create_screen_pc_labels(void)

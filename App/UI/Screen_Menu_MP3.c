@@ -21,6 +21,7 @@ void create_buttons_mp3_ble(void);
 void create_titule_usb(void);
 void create_titule_mp3(void);
 
+LV_FONT_DECLARE(Neue_Medium_12);
 LV_FONT_DECLARE(Neue_Medium_14);
 LV_FONT_DECLARE(Neue_Medium_20);
 LV_FONT_DECLARE(Neue_Medium_24);
@@ -46,6 +47,9 @@ static lv_obj_t * text_usb_titule = NULL;
 static lv_obj_t * text_usb_music = NULL;
 static lv_obj_t * text_mp3_titule = NULL;
 static lv_obj_t * text_mp3_music = NULL;
+
+static lv_obj_t * text_mp3_xlr = NULL;
+static lv_obj_t * text_mp3_pc = NULL;
 
 static uint32_t user_data_bt_out_mp3 = 0;
 
@@ -129,11 +133,15 @@ static void event_bt_mp3_out(lv_event_t * e)
 		switch(btn) {
 			case 0:
 				lv_imagebutton_set_state(bt_mp3_out_xlr,  LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
+				 lv_obj_set_style_text_color(text_mp3_xlr, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 				lv_imagebutton_set_state(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_RELEASED);
+				lv_obj_set_style_text_color(text_mp3_pc, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 				break;
 			case 1:
 				lv_imagebutton_set_state(bt_mp3_out_xlr,  LV_IMAGEBUTTON_STATE_RELEASED);
+				 lv_obj_set_style_text_color(text_mp3_xlr, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
 				lv_imagebutton_set_state(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
+				lv_obj_set_style_text_color(text_mp3_pc, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 				break;
 		}
 	}
@@ -143,29 +151,49 @@ void create_buttons_mp3_proc(void)
 {
 	// XLR OUTPUT
 	bt_mp3_out_xlr = lv_imagebutton_create(Tela_Menu_MP3);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_XLR_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/BT/BT_XLR_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/BT/BT_XLR_OUT_ON.bin", NULL);
 	user_data_bt_out_mp3 = 0;
 	lv_obj_add_event_cb(bt_mp3_out_xlr, event_bt_mp3_out, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_out_mp3);
 	lv_obj_set_pos(bt_mp3_out_xlr, 12, 266);
 	lv_imagebutton_set_state(bt_mp3_out_xlr, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED);
 
+	// Text
+    text_mp3_xlr = lv_label_create(bt_mp3_out_xlr);
+    lv_obj_set_width(text_mp3_xlr, LV_SIZE_CONTENT);
+    lv_obj_set_height(text_mp3_xlr, LV_SIZE_CONTENT);
+    lv_label_set_text(text_mp3_xlr, "XLR\nOUT");
+    lv_obj_set_style_text_color(text_mp3_xlr, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(text_mp3_xlr, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(text_mp3_xlr, &Neue_Medium_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_align_to(text_mp3_xlr, bt_mp3_out_xlr, LV_ALIGN_CENTER, 0, 0);
+
 	// PC OUTPUT
 	bt_mp3_out_pc = lv_imagebutton_create(Tela_Menu_MP3);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/USB/BT_PC_OUT_OFF.bin", NULL);
-	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/USB/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_RELEASED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_PRESSED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_DISABLED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_PRESSED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_RELEASED, NULL, "S:/BT/BT_PC_OUT_OFF.bin", NULL);
+	lv_imagebutton_set_src(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_CHECKED_DISABLED, NULL, "S:/BT/BT_PC_OUT_ON.bin", NULL);
 	user_data_bt_out_mp3 = 1;
 	lv_obj_add_event_cb(bt_mp3_out_pc, event_bt_mp3_out, LV_EVENT_ALL, (void *)(uintptr_t)user_data_bt_out_mp3);
 	lv_obj_set_pos(bt_mp3_out_pc, 124, 266);
 	lv_imagebutton_set_state(bt_mp3_out_pc, LV_IMAGEBUTTON_STATE_RELEASED);
+
+	// Text
+    text_mp3_pc = lv_label_create(bt_mp3_out_pc);
+    lv_obj_set_width(text_mp3_pc, LV_SIZE_CONTENT);
+    lv_obj_set_height(text_mp3_pc, LV_SIZE_CONTENT);
+    lv_label_set_text(text_mp3_pc, "PC");
+    lv_obj_set_style_text_color(text_mp3_pc, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(text_mp3_pc, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(text_mp3_pc, &Neue_Medium_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_align_to(text_mp3_pc, bt_mp3_out_pc, LV_ALIGN_CENTER, 0, 0);
 }
 
 void create_labels_mp3(void)

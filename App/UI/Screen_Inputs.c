@@ -116,10 +116,10 @@ void Screen_Inputs_Create(void)
 	led_ring_create(Tela_Inputs, &ring_in_pc, 240, 174);
 
 	led_ring_set(&ring_in_xlr, 1);
-	led_ring_set(&ring_in_usb, 4);
-	led_ring_set(&ring_in_phone, 6);
-	led_ring_set(&ring_in_bluetooth, 8);
-	led_ring_set(&ring_in_pc, 10);
+	led_ring_set(&ring_in_usb, 1);
+	led_ring_set(&ring_in_phone, 1);
+	led_ring_set(&ring_in_bluetooth, 1);
+	led_ring_set(&ring_in_pc, 1);
 	//
 	create_button_back_main(Tela_Inputs, 381, 265, PAGE_MAIN);
 	create_text_footer(Tela_Inputs);
@@ -472,8 +472,8 @@ void create_output_barmeter_xlr(void)
 	barmeter_create(Tela_Inputs, &out_xlr_l);
 	barmeter_create(Tela_Inputs, &out_xlr_r);
 
-	barmeter_set(&out_xlr_l, 4);
-	barmeter_set(&out_xlr_r, 4);
+	barmeter_set(&out_xlr_l, 1);
+	barmeter_set(&out_xlr_r, 1);
 }
 
 void create_input_barmeter_usb(void)
@@ -507,8 +507,8 @@ void create_input_barmeter_usb(void)
 	barmeter_create(Tela_Inputs, &in_usb_l);
 	barmeter_create(Tela_Inputs, &in_usb_r);
 
-	barmeter_set(&in_usb_l, 3);
-	barmeter_set(&in_usb_r, 3);
+	barmeter_set(&in_usb_l, 1);
+	barmeter_set(&in_usb_r, 1);
 }
 
 void create_output_barmeter_usb(void)
@@ -542,8 +542,8 @@ void create_output_barmeter_usb(void)
 	barmeter_create(Tela_Inputs, &out_usb_l);
 	barmeter_create(Tela_Inputs, &out_usb_r);
 
-	barmeter_set(&out_usb_l, 6);
-	barmeter_set(&out_usb_r, 6);
+	barmeter_set(&out_usb_l, 1);
+	barmeter_set(&out_usb_r, 1);
 }
 
 void create_input_barmeter_ble(void)
@@ -577,8 +577,8 @@ void create_input_barmeter_ble(void)
 	barmeter_create(Tela_Inputs, &in_ble_l);
 	barmeter_create(Tela_Inputs, &in_ble_r);
 
-	barmeter_set(&in_ble_l, 7);
-	barmeter_set(&in_ble_r, 7);
+	barmeter_set(&in_ble_l, 1);
+	barmeter_set(&in_ble_r, 1);
 }
 
 void create_output_barmeter_ble(void)
@@ -612,8 +612,8 @@ void create_output_barmeter_ble(void)
 	barmeter_create(Tela_Inputs, &out_ble_l);
 	barmeter_create(Tela_Inputs, &out_ble_r);
 
-	barmeter_set(&out_ble_l, 13);
-	barmeter_set(&out_ble_r, 13);
+	barmeter_set(&out_ble_l, 1);
+	barmeter_set(&out_ble_r, 1);
 }
 
 void create_input_barmeter_pc(void)
@@ -647,8 +647,8 @@ void create_input_barmeter_pc(void)
 	barmeter_create(Tela_Inputs, &in_pc_l);
 	barmeter_create(Tela_Inputs, &in_pc_r);
 
-	barmeter_set(&in_pc_l, 7);
-	barmeter_set(&in_pc_r, 7);
+	barmeter_set(&in_pc_l, 1);
+	barmeter_set(&in_pc_r, 1);
 }
 
 void create_output_barmeter_pc(void)
@@ -682,6 +682,6 @@ void create_output_barmeter_pc(void)
 	barmeter_create(Tela_Inputs, &out_pc_l);
 	barmeter_create(Tela_Inputs, &out_pc_r);
 
-	barmeter_set(&out_pc_l, 8);
-	barmeter_set(&out_pc_r, 8);
+	barmeter_set(&out_pc_l, 1);
+	barmeter_set(&out_pc_r, 1);
 }

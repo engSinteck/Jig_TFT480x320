@@ -224,6 +224,8 @@ void Screen_Create_Main(void)
 	// Vu-Meter L+R
 	create_vumeter_left();
 	create_vumeter_right();
+	set_vumeter_left(1);
+	set_vumeter_right(1);
 	// Bar-Meter
 	create_main_barmeter_xlr();
 	create_main_barmeter_aes();
@@ -242,6 +244,7 @@ void Screen_Create_Main(void)
 	create_text_scale_vu();
 	// Knob Volume
 	led_ring_create(Tela_Main, &ring_vol, 386, 95);
+	led_ring_set(&ring_vol, 1);
 	// Buttons Tunner
 	create_buttons_tunner();
 	// Phone + BT Indicador
@@ -996,8 +999,8 @@ void create_main_barmeter_xlr(void)
 
 	barmeter_create(Tela_Main, &main_xlr_l);
 	barmeter_create(Tela_Main, &main_xlr_r);
-	barmeter_set(&main_xlr_l, 4);
-	barmeter_set(&main_xlr_r, 4);
+	barmeter_set(&main_xlr_l, 1);
+	barmeter_set(&main_xlr_r, 1);
 }
 
 void create_main_barmeter_aes(void)
@@ -1028,8 +1031,8 @@ void create_main_barmeter_aes(void)
 
 	barmeter_create(Tela_Main, &main_aes_l);
 	barmeter_create(Tela_Main, &main_aes_r);
-	barmeter_set(&main_aes_l, 7);
-	barmeter_set(&main_aes_r, 7);
+	barmeter_set(&main_aes_l, 1);
+	barmeter_set(&main_aes_r, 1);
 }
 
 void create_main_barmeter_pc(void)
@@ -1060,8 +1063,8 @@ void create_main_barmeter_pc(void)
 
 	barmeter_create(Tela_Main, &main_pc_l);
 	barmeter_create(Tela_Main, &main_pc_r);
-	barmeter_set(&main_pc_l, 11);
-	barmeter_set(&main_pc_r, 11);
+	barmeter_set(&main_pc_l, 1);
+	barmeter_set(&main_pc_r, 1);
 }
 
 void create_main_barmeter_tuner(void)
@@ -1093,8 +1096,8 @@ void create_main_barmeter_tuner(void)
 	barmeter_create(Tela_Main, &main_tuner_l);
 	barmeter_create(Tela_Main, &main_tuner_r);
 
-	barmeter_set(&main_tuner_l, 8);
-	barmeter_set(&main_tuner_r, 8);
+	barmeter_set(&main_tuner_l, 1);
+	barmeter_set(&main_tuner_r, 1);
 }
 
 void create_main_barmeter_usb(void)
@@ -1125,8 +1128,8 @@ void create_main_barmeter_usb(void)
 
 	barmeter_create(Tela_Main, &main_usb_l);
 	barmeter_create(Tela_Main, &main_usb_r);
-	barmeter_set(&main_usb_l, 5);
-	barmeter_set(&main_usb_r, 5);
+	barmeter_set(&main_usb_l, 1);
+	barmeter_set(&main_usb_r, 1);
 }
 
 void create_main_barmeter_mpx(void)

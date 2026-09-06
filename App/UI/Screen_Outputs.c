@@ -98,11 +98,11 @@ void Screen_Outputs_Create(void)
 	led_ring_create(Tela_Outputs, &ring_out_mpx1, 11, 174);
 	led_ring_create(Tela_Outputs, &ring_out_mpx2, 199, 174);
 
-	led_ring_set(&ring_out_xlr, 20);
-	led_ring_set(&ring_out_aes, 10);
-	led_ring_set(&ring_out_phone, 15);
-	led_ring_set(&ring_out_mpx1, 12);
-	led_ring_set(&ring_out_mpx2, 6);
+	led_ring_set(&ring_out_xlr, 1);
+	led_ring_set(&ring_out_aes, 1);
+	led_ring_set(&ring_out_phone, 1);
+	led_ring_set(&ring_out_mpx1, 1);
+	led_ring_set(&ring_out_mpx2, 1);
 
 	// Bar-Meter
 	create_output_barmeter_xlr_out();
@@ -384,8 +384,8 @@ void create_output_barmeter_xlr_out(void)
 	barmeter_create(Tela_Outputs, &out_xlr_l);
 	barmeter_create(Tela_Outputs, &out_xlr_r);
 
-	barmeter_set(&out_xlr_l, 4);
-	barmeter_set(&out_xlr_r, 4);
+	barmeter_set(&out_xlr_l, 1);
+	barmeter_set(&out_xlr_r, 1);
 }
 
 void create_output_barmeter_aes_out(void)
@@ -419,8 +419,8 @@ void create_output_barmeter_aes_out(void)
 	barmeter_create(Tela_Outputs, &out_aes_l);
 	barmeter_create(Tela_Outputs, &out_aes_r);
 
-	barmeter_set(&out_aes_l, 4);
-	barmeter_set(&out_aes_r, 4);
+	barmeter_set(&out_aes_l, 1);
+	barmeter_set(&out_aes_r, 1);
 }
 
 void create_output_barmeter_mpx_out(void)
@@ -454,8 +454,8 @@ void create_output_barmeter_mpx_out(void)
 	barmeter_create(Tela_Outputs, &out_mpx1);
 	barmeter_create(Tela_Outputs, &out_mpx2);
 
-	barmeter_set(&out_mpx1, 6);
-	barmeter_set(&out_mpx2, 6);
+	barmeter_set(&out_mpx1, 1);
+	barmeter_set(&out_mpx2, 1);
 }
 
 void create_outputs_text(void)
