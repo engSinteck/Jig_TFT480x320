@@ -1,0 +1,75 @@
+/**
+ * inv_port_stm32h5.h - Camada STM32H5 (HAL) + FreeRTOS do protocolo do inversor.
+ *
+ * Uma tarefa faz o polling (0x46 periodico, 0x40/0x43 na partida, 0x4C e 0x4A
+ * mais espacados) e publica um snapshot protegido por mutex para a HMI.
+ */
+#ifndef INV_PORT_STM32H5_H
+#define INV_PORT_STM32H5_H
+
+#include "inv_proto.h"
+#include "stm32h5xx_hal.h"
+
+/* ------------------------------------------------------------- configuracao */
+#ifndef INV_POLL_RT_MS
+#define INV_POLL_RT_MS       2000u    /* intervalo da consulta de tempo real   */
+#endif
+#ifndef INV_POLL_RTC_MS
+#define INV_POLL_RTC_MS      60000u
+#endif
+#ifndef INV_POLL_FAULT_MS
+#define INV_POLL_FAULT_MS    60000u
+#endif
+#ifndef INV_RESP_TIMEOUT_MS
+#define INV_RESP_TIMEOUT_MS  600u     /* janela de resposta                     */
+#endif
+#ifndef INV_RETRIES
+#define INV_RETRIES          2u
+#endif
+#ifndef INV_OFFLINE_AFTER
+#define INV_OFFLINE_AFTER    3u       /* falhas seguidas ate marcar offline     */
+#endif
+
+/* DE do transceptor por GPIO (0 = usar o DE por hardware do USART, ver .c) */
+#ifndef INV_DE_GPIO
+#define INV_DE_GPIO          1
+#endif
+#if INV_DE_GPIO
+#ifndef INV_DE_PORT
+#define INV_DE_PORT          GPIOA
+#define INV_DE_PIN           GPIO_PIN_1
+#endif
+#endif
+
+/* --------------------------------------------------------------- snapshot */
+typedef struct {
+    bool            online;
+    uint32_t        rt_tick;      /* HAL_GetTick() do ultimo tempo real valido */
+    bool            id_valid, cfg_valid, rtc_valid, faults_valid;
+    inv_id_t        id;
+    inv_config_t    cfg;
+    inv_realtime_t  rt;
+    inv_rtc_t       rtc;
+    inv_faults_t    faults;       /* ultimas 4 falhas */
+    uint32_t        tx_count, rx_ok, rx_timeout, rx_bad_ck, rx_bad_tail;
+} inv_snapshot_t;
+
+/* Inicia: huart ja configurado pelo CubeMX (9600 8N1). Cria fila, mutex e tarefa. */
+void inv_start(UART_HandleTypeDef *huart, uint8_t inv_addr);
+
+/* Copia o estado atual (thread-safe). Chamar a partir da tarefa da HMI. */
+void inv_get_snapshot(inv_snapshot_t *out);
+
+/* Escrita de 1 parametro (Tabela 1). Bloqueia ate a resposta. Retorna true em ACK.
+ * CUIDADO: grava no inversor. */
+bool inv_set_param(uint8_t param_no, uint16_t value);
+
+/* Acerta o relogio do inversor (BCD feito internamente). Retorna true em ACK. */
+bool inv_set_rtc(const inv_rtc_t *t);
+
+/* Encaminhar das callbacks HAL (ver comentario no .c) */
+void inv_uart_rx_cplt(UART_HandleTypeDef *huart);
+void inv_uart_tx_cplt(UART_HandleTypeDef *huart);
+void inv_uart_error(UART_HandleTypeDef *huart);
+
+#endif /* INV_PORT_STM32H5_H */

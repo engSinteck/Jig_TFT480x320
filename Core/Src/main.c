@@ -40,6 +40,7 @@
 #include "../App/src/stm32_qspi.h"
 
 #include "../App/src/log_cdc.h"
+#include "../App/src/inv_port_stm32h5.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -147,7 +148,7 @@ int main(void)
   __HAL_TIM_SetCompare(&htim3, TIM_CHANNEL_2, 4095);		// PWM_CH2 = 2048 TFT_BACKLIGHT
 
   // USART 2 - RS485
-  HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+  inv_start(&huart2, 0x01);
 
   ILI9488_Init();
   ILI9488_Set_Address(0, 0, ILI9488_SCREEN_WIDTH-1, ILI9488_SCREEN_HEIGHT-1);
