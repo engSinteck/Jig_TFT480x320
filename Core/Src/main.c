@@ -336,30 +336,30 @@ int _write(int file, char *ptr, int len)
 void MPU_Config(void)
 {
   MPU_Region_InitTypeDef MPU_InitStruct = {0};
-  MPU_Attributes_InitTypeDef MPU_AttributesInit = {0}; // Corre��o do tipo de estrutura do HAL
+  MPU_Attributes_InitTypeDef MPU_AttributesInit = {0}; // Correcao do tipo de estrutura do HAL
 
-  /* Desativa a MPU para configura��o */
+  /* Desativa a MPU para configuracao */
   HAL_MPU_Disable();
 
   /******************************************************************************/
-  /* CONFIGURA��O DOS ATRIBUTOS DE MEM�RIA                                      */
+  /* CONFIGURACAO DOS ATRIBUTOS DE MEMORIA                                      */
   /******************************************************************************/
 
-  /* Atributo 0: N�o cache�vel (Usado pela sua Regi�o 0 atual) */
+  /* Atributo 0: Nao cacheavel (Usado pela sua Regiao 0 atual) */
   MPU_AttributesInit.Number = MPU_ATTRIBUTES_NUMBER0;
   MPU_AttributesInit.Attributes = INNER_OUTER(MPU_NOT_CACHEABLE);
   HAL_MPU_ConfigMemoryAttributes(&MPU_AttributesInit);
 
-  /* Atributo 1: Cache�vel Write-Through (Novo atributo para performance da Flash QSPI) */
+  /* Atributo 1: Cacheavel Write-Through (Novo atributo para performance da Flash QSPI) */
   MPU_AttributesInit.Number = MPU_ATTRIBUTES_NUMBER1;
   MPU_AttributesInit.Attributes = INNER_OUTER(MPU_NOT_CACHEABLE);;
   HAL_MPU_ConfigMemoryAttributes(&MPU_AttributesInit);
 
   /******************************************************************************/
-  /* CONFIGURA��O DAS REGI�ES DA MPU                                            */
+  /* CONFIGURACAO DAS REGIOES DA MPU                                            */
   /******************************************************************************/
 
-  /* REGIAO 0: Sua configura��o atual (Prote��o do final da Flash interna) */
+  /* REGIAO 0: Sua configuracao atual (Protecao do final da Flash interna) */
   MPU_InitStruct.Enable = MPU_REGION_ENABLE;
   MPU_InitStruct.Number = MPU_REGION_NUMBER0;
   MPU_InitStruct.BaseAddress = 0x08FFF000;
@@ -370,18 +370,18 @@ void MPU_Config(void)
   MPU_InitStruct.IsShareable = MPU_ACCESS_NOT_SHAREABLE;
   HAL_MPU_ConfigRegion(&MPU_InitStruct);
 
-  /* REGIAO 1: Nova configura��o para a Flash Externa W25Q128 (16MB) */
+  /* REGIAO 1: Nova configuracao para a Flash Externa W25Q128 (16MB) */
   MPU_InitStruct.Enable = MPU_REGION_ENABLE;
-  MPU_InitStruct.Number = MPU_REGION_NUMBER1;                   // ID da nova regi�o
-  MPU_InitStruct.BaseAddress = 0x90000000;                     // In�cio do mapeamento QSPI
+  MPU_InitStruct.Number = MPU_REGION_NUMBER1;                   // ID da nova regiao
+  MPU_InitStruct.BaseAddress = 0x90000000;                     // Inicio do mapeamento QSPI
   MPU_InitStruct.LimitAddress = 0x90FFFFFF;                    // Fim exato dos 16MB
-  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER1;     // Associa ao Atributo 1 (Cache�vel)
+  MPU_InitStruct.AttributesIndex = MPU_ATTRIBUTES_NUMBER1;     // Associa ao Atributo 1 (Cacheavel)
   MPU_InitStruct.AccessPermission = MPU_REGION_ALL_RO;       // Apenas leitura de dados
-  MPU_InitStruct.DisableExec = MPU_INSTRUCTION_ACCESS_DISABLE;  // Bloqueia execu��o de c�digo
+  MPU_InitStruct.DisableExec = MPU_INSTRUCTION_ACCESS_DISABLE;  // Bloqueia execucao de codigo
   MPU_InitStruct.IsShareable = MPU_ACCESS_NOT_SHAREABLE;
   HAL_MPU_ConfigRegion(&MPU_InitStruct);
 
-  /* Reativa a MPU com as duas regi�es ativas */
+  /* Reativa a MPU com as duas regioes ativas */
   HAL_MPU_Enable(MPU_PRIVILEGED_DEFAULT);
 }
 
