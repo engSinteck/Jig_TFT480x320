@@ -26,7 +26,7 @@
 #include <string.h>
 
 #ifndef INV_OWN_HAL_CALLBACKS
-#define INV_OWN_HAL_CALLBACKS 0
+#define INV_OWN_HAL_CALLBACKS 1
 #endif
 #ifndef INV_TASK_STACK_WORDS
 #define INV_TASK_STACK_WORDS  512u

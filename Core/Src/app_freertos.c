@@ -44,6 +44,8 @@
 #include "../App/UI/Screen_Main.h"
 #include "../App/UI/Screen_Splash.h"
 
+#include "../App/src/inv_port_stm32h5.h"
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -283,7 +285,7 @@ void MX_FREERTOS_Init(void) {
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   /* creation of Task485 */
-  Task485Handle = osThreadNew(StartTask485, NULL, &Task485_attributes);
+  //Task485Handle = osThreadNew(StartTask485, NULL, &Task485_attributes);
 
   /* creation of TaskLVGL */
   TaskLVGLHandle = osThreadNew(StartTaskLVGL, NULL, &TaskLVGL_attributes);
@@ -416,17 +418,19 @@ void StartTaskLVGL(void *argument)
 	lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
 	lv_indev_set_read_cb(indev, touch_read_cb);
 
-	// Tela Splash
-	Screen_Create_Splash();
-	//Screen_Create_Main();
+	//Screen_Create_NULL();
+	inv_hmi_create(lv_screen_active());
 
   /* Infinite loop */
   for(;;)
   {
-	  //// Testar codigo abaixo
+	  // Testar codigo abaixo
       uint32_t time_till_next = lv_timer_handler();
       if(time_till_next == 0) time_till_next = 1; // Evita travar
-      //vTaskDelay(pdMS_TO_TICKS(time_till_next));
+
+      inv_snapshot_t s;
+      inv_get_snapshot(&s);
+
       osDelay(5);
   }
   /* USER CODE END TaskLVGL */
@@ -434,21 +438,21 @@ void StartTaskLVGL(void *argument)
 
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-	if(huart->Instance==USART2) {	// COMM. UART1
-		// Salva Byte Recebido
-		rx_buffer[head] = rx_byte;
-
-		// Avança o head de forma circular (volta para 0 se estourar o tamanho)
-		head = (head + 1) % 1024;
-
-		// Sinaliza ao loop principal que existem dados novos
-		rx_flag = 1;
-
-		HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
-	}
-}
+//void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
+//{
+//	if(huart->Instance==USART2) {	// COMM. UART1
+//		// Salva Byte Recebido
+//		rx_buffer[head] = rx_byte;
+//
+//		// Avança o head de forma circular (volta para 0 se estourar o tamanho)
+//		head = (head + 1) % 1024;
+//
+//		// Sinaliza ao loop principal que existem dados novos
+//		rx_flag = 1;
+//
+//		HAL_UART_Receive_IT(&huart2, &rx_byte, 1);
+//	}
+//}
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {

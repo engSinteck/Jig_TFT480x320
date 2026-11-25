@@ -352,11 +352,11 @@ static int8_t CDC_TransmitCplt_FS(uint8_t *Buf, uint32_t *Len, uint8_t epnum)
   * @param  huart: UART handle
   * @retval None
   */
-void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
-{
-  /* Initiate next USB packet transfer once UART completes transfer (transmitting data over Tx line) */
-  USBD_CDC_ReceivePacket(&hUsbDeviceFS);
-}
+//void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+//{
+//  /* Initiate next USB packet transfer once UART completes transfer (transmitting data over Tx line) */
+// // USBD_CDC_ReceivePacket(&hUsbDeviceFS);
+//}
 
 /**
   * @brief  ComPort_Config
@@ -463,11 +463,11 @@ void TIM_Config(void)
   * @param  hlpuart: UART handle
   * @retval None
   */
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *hlpuart)
-{
-  /* Transfer error occurred in reception and/or transmission process */
-  //Error_Handler();
-}
+//void HAL_UART_ErrorCallback(UART_HandleTypeDef *hlpuart)
+//{
+//  /* Transfer error occurred in reception and/or transmission process */
+//  //Error_Handler();
+//}
 
 /**
   * @brief  TIM period elapsed callback

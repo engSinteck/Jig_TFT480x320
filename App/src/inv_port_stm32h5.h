@@ -9,6 +9,7 @@
 
 #include "inv_proto.h"
 #include "stm32h5xx_hal.h"
+#include "lvgl.h"
 
 /* ------------------------------------------------------------- configuracao */
 #ifndef INV_POLL_RT_MS
@@ -32,7 +33,7 @@
 
 /* DE do transceptor por GPIO (0 = usar o DE por hardware do USART, ver .c) */
 #ifndef INV_DE_GPIO
-#define INV_DE_GPIO          1
+#define INV_DE_GPIO          0
 #endif
 #if INV_DE_GPIO
 #ifndef INV_DE_PORT
@@ -71,5 +72,8 @@ bool inv_set_rtc(const inv_rtc_t *t);
 void inv_uart_rx_cplt(UART_HandleTypeDef *huart);
 void inv_uart_tx_cplt(UART_HandleTypeDef *huart);
 void inv_uart_error(UART_HandleTypeDef *huart);
+
+/* HMI */
+void inv_hmi_create(lv_obj_t *parent);
 
 #endif /* INV_PORT_STM32H5_H */

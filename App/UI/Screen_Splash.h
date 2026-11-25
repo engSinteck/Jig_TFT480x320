@@ -9,5 +9,6 @@
 #define UI_SCREEN_SPLASH_H_
 
 void Screen_Create_Splash(void);
+void Screen_Create_NULL(void);
 
 #endif /* UI_SCREEN_SPLASH_H_ */

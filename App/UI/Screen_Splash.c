@@ -17,7 +17,9 @@ LV_IMG_DECLARE(LOGO_ONE_2);
 extern lv_obj_t * Tela_Main;
 
 static lv_obj_t * Tela_Splash = NULL;
+static lv_obj_t * Tela_Null = NULL;
 static lv_obj_t * img_fundo_splash = NULL;
+static lv_obj_t * img_fundo_null = NULL;
 
 static lv_timer_t * task_Splash = NULL;
 
@@ -66,3 +68,19 @@ void Screen_Create_Splash(void)
 
 	lv_scr_load(Tela_Splash);
 }
+
+void Screen_Create_NULL(void)
+{
+	Tela_Null = lv_obj_create(NULL);
+	lv_obj_clear_flag(Tela_Null, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_style_bg_color(Tela_Null, lv_color_hex(0x000000), 0);
+	lv_obj_set_style_bg_grad_color(Tela_Null, lv_color_hex(0x000000), 0);
+
+	// Imagem de Fundo
+	img_fundo_null = lv_img_create(Tela_Null);
+	lv_img_set_src(img_fundo_null, "S:/SPLASH/LOGO_ONE.bin");
+	lv_obj_set_pos(img_fundo_null, 0, 0);
+
+	lv_scr_load(Tela_Null);
+}
+

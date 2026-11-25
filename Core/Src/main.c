@@ -147,9 +147,6 @@ int main(void)
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
   __HAL_TIM_SetCompare(&htim3, TIM_CHANNEL_2, 4095);		// PWM_CH2 = 2048 TFT_BACKLIGHT
 
-  // USART 2 - RS485
-  inv_start(&huart2, 0x01);
-
   ILI9488_Init();
   ILI9488_Set_Address(0, 0, ILI9488_SCREEN_WIDTH-1, ILI9488_SCREEN_HEIGHT-1);
   ILI9488_Fill_Screen(0x0000);
@@ -192,6 +189,10 @@ int main(void)
           printf("QSPI - Mapped OK, [0]=0x%08lX\r\n", first);
       }
   }
+
+  // USART 2 - RS485
+  inv_start(&huart2, 0x01);
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
