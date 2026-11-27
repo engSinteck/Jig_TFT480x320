@@ -23,6 +23,7 @@
 #include "task.h"
 #include "semphr.h"
 #include "stream_buffer.h"
+#include "queue.h"
 #include <string.h>
 
 #ifndef INV_OWN_HAL_CALLBACKS
@@ -47,6 +48,8 @@ static inv_parser_t        s_parser;
 static inv_frame_t         s_resp;        /* ultima resposta (usada sob s_bus_mtx) */
 static uint8_t             s_txbuf[INV_MAX_FRAME];
 static uint8_t             s_fail_streak;
+static QueueHandle_t       s_set_q;       /* escritas pedidas pela HMI */
+typedef struct { uint8_t p; uint16_t v; } set_cmd_t;
 
 /* ---------------------------------------------------------------- ISR side */
 static void rx_arm(void) { (void)HAL_UART_Receive_IT(s_uart, &s_rx_byte, 1); }
@@ -168,6 +171,59 @@ static bool poll(uint8_t func, uint8_t index, bool indexed)
     return ok;
 }
 
+uint16_t inv_cfg_get(const inv_config_t *c, uint8_t p)
+{
+    if (p < 0x10) return c->raw[p];                       /* bytes 7..22  */
+    uint8_t i = (uint8_t)(16u + 2u * (p - 0x10u));        /* bytes 23..54 */
+    if (i + 1u >= sizeof(c->raw)) return 0;
+    return (uint16_t)((c->raw[i] << 8) | c->raw[i + 1]);
+}
+
+static void publish_set(uint8_t p, uint16_t v, uint16_t rb, inv_set_res_t r)
+{
+    xSemaphoreTake(s_data_mtx, portMAX_DELAY);
+    s_snap.set.param = p; s_snap.set.value = v; s_snap.set.readback = rb; s_snap.set.res = r;
+    if (r != INV_SET_BUSY) s_snap.set.seq++;
+    xSemaphoreGive(s_data_mtx);
+}
+
+/* escreve, aguarda a EEPROM e confere relendo 0x43 */
+static void do_set_verified(uint8_t p, uint16_t v)
+{
+    uint8_t d[3] = { p, (uint8_t)(v >> 8), (uint8_t)v };
+    size_t n = inv_build(s_txbuf, s_addr, INV_CTRL_SET, INV_FN_SET_PARAM, d, 3);
+    if (!transact(s_txbuf, n, INV_CTRL_SET, INV_FN_SET_PARAM)) { publish_set(p, v, 0, INV_SET_TIMEOUT); return; }
+    int a = inv_decode_ack(&s_resp);
+    bus_release();
+    if (a != INV_ACK) { publish_set(p, v, 0, INV_SET_NAK); return; }
+
+    vTaskDelay(pdMS_TO_TICKS(200));
+    xSemaphoreTake(s_data_mtx, portMAX_DELAY);
+    s_snap.cfg_valid = false;
+    xSemaphoreGive(s_data_mtx);
+    if (!poll(INV_FN_CONFIG, 0, false)) { publish_set(p, v, 0, INV_SET_TIMEOUT); return; }
+
+    xSemaphoreTake(s_data_mtx, portMAX_DELAY);
+    uint16_t rb = inv_cfg_get(&s_snap.cfg, p);
+    xSemaphoreGive(s_data_mtx);
+    publish_set(p, v, rb, rb == v ? INV_SET_OK : INV_SET_MISMATCH);
+}
+
+bool inv_set_param_async(uint8_t p, uint16_t v)
+{
+    set_cmd_t c = { p, v };
+    if (xQueueSend(s_set_q, &c, 0) != pdTRUE) return false;
+    publish_set(p, v, 0, INV_SET_BUSY);
+    return true;
+}
+
+void inv_request_config_reload(void)
+{
+    xSemaphoreTake(s_data_mtx, portMAX_DELAY);
+    s_snap.cfg_valid = false;
+    xSemaphoreGive(s_data_mtx);
+}
+
 static void inv_task(void *arg)
 {
     (void)arg;
@@ -191,7 +247,15 @@ static void inv_task(void *arg)
             last_flt = now;
         }
         first = false;
-        vTaskDelayUntil(&now, pdMS_TO_TICKS(INV_POLL_RT_MS));
+
+        /* espera o proximo ciclo atendendo escritas pedidas pela HMI */
+        TickType_t next = now + pdMS_TO_TICKS(INV_POLL_RT_MS);
+        for (;;) {
+            TickType_t t = xTaskGetTickCount();
+            if ((int32_t)(next - t) <= 0) break;
+            set_cmd_t cmd;
+            if (xQueueReceive(s_set_q, &cmd, next - t) == pdTRUE) do_set_verified(cmd.p, cmd.v);
+        }
     }
 }
 
@@ -207,7 +271,8 @@ void inv_start(UART_HandleTypeDef *huart, uint8_t inv_addr)
     s_tx_done  = xSemaphoreCreateBinary();
     s_bus_mtx  = xSemaphoreCreateMutex();
     s_data_mtx = xSemaphoreCreateMutex();
-    configASSERT(s_rx_sb && s_tx_done && s_bus_mtx && s_data_mtx);
+    s_set_q    = xQueueCreate(1, sizeof(set_cmd_t));
+    configASSERT(s_rx_sb && s_tx_done && s_bus_mtx && s_data_mtx && s_set_q);
 
 #if INV_DE_GPIO
     HAL_GPIO_WritePin(INV_DE_PORT, INV_DE_PIN, GPIO_PIN_RESET);

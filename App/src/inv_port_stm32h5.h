@@ -42,6 +42,24 @@
 #endif
 #endif
 
+/* ------------------------------------------------- escrita de configuracao */
+typedef enum {
+    INV_SET_IDLE = 0,     /* nenhuma escrita feita ainda          */
+    INV_SET_BUSY,         /* na fila / em andamento                */
+    INV_SET_OK,           /* ACK e valor lido de volta confere     */
+    INV_SET_NAK,          /* inversor recusou (0x15)               */
+    INV_SET_TIMEOUT,      /* sem resposta                          */
+    INV_SET_MISMATCH      /* ACK, mas a releitura mostra outro valor */
+} inv_set_res_t;
+
+typedef struct {
+    uint32_t      seq;        /* incrementa a cada escrita concluida */
+    uint8_t       param;
+    uint16_t      value;
+    uint16_t      readback;
+    inv_set_res_t res;
+} inv_set_status_t;
+
 /* --------------------------------------------------------------- snapshot */
 typedef struct {
     bool            online;
@@ -53,6 +71,7 @@ typedef struct {
     inv_rtc_t       rtc;
     inv_faults_t    faults;       /* ultimas 4 falhas */
     uint32_t        tx_count, rx_ok, rx_timeout, rx_bad_ck, rx_bad_tail;
+    inv_set_status_t set;         /* resultado da ultima escrita */
 } inv_snapshot_t;
 
 /* Inicia: huart ja configurado pelo CubeMX (9600 8N1). Cria fila, mutex e tarefa. */
@@ -64,6 +83,17 @@ void inv_get_snapshot(inv_snapshot_t *out);
 /* Escrita de 1 parametro (Tabela 1). Bloqueia ate a resposta. Retorna true em ACK.
  * CUIDADO: grava no inversor. */
 bool inv_set_param(uint8_t param_no, uint16_t value);
+
+/* Valor atual de um parametro da Tabela 1 na copia crua da configuracao */
+uint16_t inv_cfg_get(const inv_config_t *c, uint8_t param_no);
+
+/* Escrita NAO bloqueante (para a HMI): enfileira, a tarefa do inversor grava,
+ * rele a configuracao (0x43) e publica o resultado em snapshot.set.
+ * Retorna false se ja houver uma escrita pendente. */
+bool inv_set_param_async(uint8_t param_no, uint16_t value);
+
+/* Pede releitura da configuracao (0x43) no proximo ciclo. */
+void inv_request_config_reload(void);
 
 /* Acerta o relogio do inversor (BCD feito internamente). Retorna true em ACK. */
 bool inv_set_rtc(const inv_rtc_t *t);

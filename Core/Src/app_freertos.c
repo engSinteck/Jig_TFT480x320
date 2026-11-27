@@ -43,6 +43,7 @@
 //
 #include "../App/UI/Screen_Main.h"
 #include "../App/UI/Screen_Splash.h"
+#include "../App/UI/Screen_inverter.h"
 
 #include "../App/src/inv_port_stm32h5.h"
 
@@ -419,7 +420,8 @@ void StartTaskLVGL(void *argument)
 	lv_indev_set_read_cb(indev, touch_read_cb);
 
 	//Screen_Create_NULL();
-	inv_hmi_create(lv_screen_active());
+	//inv_hmi_create(lv_screen_active());
+	screen_inverter_show();
 
   /* Infinite loop */
   for(;;)
@@ -427,9 +429,6 @@ void StartTaskLVGL(void *argument)
 	  // Testar codigo abaixo
       uint32_t time_till_next = lv_timer_handler();
       if(time_till_next == 0) time_till_next = 1; // Evita travar
-
-      inv_snapshot_t s;
-      inv_get_snapshot(&s);
 
       osDelay(5);
   }
