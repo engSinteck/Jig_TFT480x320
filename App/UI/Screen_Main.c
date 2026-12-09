@@ -85,6 +85,7 @@ LV_IMG_DECLARE(BT_STEREO);
 LV_IMG_DECLARE(BT_RDS);
 
 lv_obj_t * Tela_Main = NULL;
+lv_obj_t * Tela_Inverter = NULL;
 
 static lv_obj_t * img_fundo;
 static lv_obj_t * bt_rev;

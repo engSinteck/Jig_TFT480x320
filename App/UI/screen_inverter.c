@@ -23,6 +23,8 @@
 #include <stdio.h>
 #include <math.h>
 
+LV_IMG_DECLARE(INVERTER);
+
 /* ------------------------------------------------------------- aparencia */
 #define C_BG        lv_color_hex(0x0D1117)
 #define C_CARD      lv_color_hex(0x161B22)
@@ -78,6 +80,8 @@ typedef struct {
 } node_t;
 
 lv_obj_t *Tela_Inversor;
+lv_obj_t *img_fundo_inverter;
+
 static node_t     s_n[N_COUNT];
 static lv_obj_t  *s_hub, *s_hub_mode, *s_hub_temp;
 static lv_obj_t  *s_lbl_model, *s_lbl_status, *s_lbl_clock, *s_led;
@@ -407,7 +411,8 @@ static void update_cb(lv_timer_t *t)
 /* ------------------------------------------------------------------- API */
 void screen_inverter(void)
 {
-    Tela_Inversor = lv_obj_create(NULL);
+/*
+	Tela_Inversor = lv_obj_create(NULL);
     lv_obj_remove_flag(Tela_Inversor, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_set_style_bg_color(Tela_Inversor, C_BG, 0);
     lv_obj_set_style_bg_opa(Tela_Inversor, LV_OPA_COVER, 0);
@@ -419,11 +424,22 @@ void screen_inverter(void)
     mk_node(N_LOAD, CARD_X_R, CARD_Y_B, LV_SYMBOL_HOME " CARGA",   C_LOAD, true,  true);
     mk_hub();
 
-    /* pontos por cima das linhas e do hub */
+    // pontos por cima das linhas e do hub
     for (int i = 0; i < N_COUNT; i++) lv_obj_move_foreground(s_n[i].dot);
 
     s_timer = lv_timer_create(update_cb, 1000, NULL);
     update_cb(s_timer);
+*/
+    Tela_Inversor = lv_obj_create(NULL);
+	lv_obj_clear_flag(Tela_Inversor, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
+	lv_obj_set_style_bg_color(Tela_Inversor, lv_color_hex(0x000000), 0);
+	lv_obj_set_style_bg_grad_color(Tela_Inversor, lv_color_hex(0x000000), 0);
+
+	// Imagem de Fundo
+	img_fundo_inverter = lv_img_create(Tela_Inversor);
+	//lv_img_set_src(img_fundo_inverter, &INVERTER);
+	lv_img_set_src(img_fundo_inverter, "S:/INVERTER_R.bin");
+	lv_obj_set_pos(img_fundo_inverter, 0, 0);
 }
 
 void screen_inverter_show(void)

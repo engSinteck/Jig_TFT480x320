@@ -44,6 +44,7 @@
 #include "../App/UI/Screen_Main.h"
 #include "../App/UI/Screen_Splash.h"
 #include "../App/UI/Screen_inverter.h"
+#include "../App/UI/Screen_inverter_sinteck.h"
 
 #include "../App/src/inv_port_stm32h5.h"
 
@@ -421,7 +422,8 @@ void StartTaskLVGL(void *argument)
 
 	//Screen_Create_NULL();
 	//inv_hmi_create(lv_screen_active());
-	screen_inverter_show();
+	//screen_inverter_show();
+	screen_inverter_sinteck_show();
 
   /* Infinite loop */
   for(;;)
