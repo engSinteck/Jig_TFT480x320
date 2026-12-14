@@ -7,10 +7,12 @@
 #include <stdio.h>
 #include <math.h>
 #include "screen_inverter_sinteck.h"
+#include "screen_inverter_sinteck_2.h"
 #include "screen_inverter_readings.h"
 #include "screen_inverter_config.h"
 #include "screen_inverter_faillist.h"
-#include "../UI/power_flow.h"
+#include "power_flow.h"
+#include "power_flow_screens.h"
 #include "../src/inv_port_stm32h5.h"
 
 #define TAB_SETA_COUNT 5
@@ -110,6 +112,8 @@ static const lv_img_dsc_t * const TAB_SETA[TAB_SETA_COUNT] = {
     &ST_LOW_DIS    // value = 4
 };
 
+static lv_obj_t * s_inv1[PF1_COUNT];
+
 static const char * TAB_TEXT[TAB_SETA_COUNT] = {
 		"STAND BY",
 		"FAST CHARGE",
@@ -139,9 +143,28 @@ static void update_inv(lv_timer_t *t)
     lv_label_set_text_fmt(text_ph2_value, "%.0f V", (double)r->grid1_v);
 
     // OUT
-    lv_label_set_text_fmt(text_ph12_out_value, "%.0f V", (double)(r->inv_v + r->inv2_v));
-    lv_label_set_text_fmt(text_ph1_out_value, "%.0f V", (double)r->inv_v);
-    lv_label_set_text_fmt(text_ph2_out_value, "%.0f V", (double)r->inv2_v);
+    float out_v = r->inv_v > 50.0f ? r->inv_v : r->grid_v;
+/*
+    if(out_v > 50.0f) {
+    	power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_FWD);
+    	power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_FWD);
+
+    	power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    }
+    else {
+    	power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
+    	power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+
+    	if(s.online)
+    		power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_FWD);
+    }
+*/
+    float out_v1 = r->inv2_v > 50.0f ? r->inv_v : r->grid1_v;
+    float out_v2 = r->inv2_v > 50.0f ? r->inv_v : r->grid1_v;
+
+    lv_label_set_text_fmt(text_ph12_out_value, "%.0f V", (double)out_v);
+    lv_label_set_text_fmt(text_ph1_out_value, "%.0f V", (double)out_v1);
+    lv_label_set_text_fmt(text_ph2_out_value, "%.0f V", (double)out_v2);
     lv_label_set_text_fmt(text_freq_out_value, "%.0f Hz", (double)r->inv_hz);
 
     //
@@ -152,7 +175,7 @@ static void update_inv(lv_timer_t *t)
     lv_label_set_text_fmt(text_hora, "%02u:%02u", s.rtc.hh, s.rtc.mi);
 
     // Bateria
-    lv_label_set_text_fmt(text_bat_soc, "%.1f %%", (double)r->soc);
+    lv_label_set_text_fmt(text_bat_soc, "%.0f %%", (double)r->soc);
     lv_label_set_text_fmt(text_bat_v, "%.1f V", (double)r->bat_v);
     lv_label_set_text_fmt(text_bat_a, "%.1f A", (double)(r->bat_chg_a - r->bat_dis_a));
     // Update Vu-Meter
@@ -164,6 +187,55 @@ static void update_inv(lv_timer_t *t)
 
     // Seta
     update_img_seta(0);
+
+    // Linhas
+    if(r->mode == 0xBB) {
+    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_FWD);
+    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_FWD);
+
+    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    }
+    else if(r->mode == 0xAA) {
+    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
+    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+
+    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_FWD);
+    }
+    else {
+    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
+    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+
+    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    }
+    // PV
+    if(r->pv1_v > 50.0f || r->pv2_v > 50.0f) {
+    	//power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_FWD);
+    }
+    else {
+    	//power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_IDLE);
+    }
+
+    // Bateria Carga / Descarga
+    float i = r->bat_chg_a - r->bat_dis_a;
+   // if (i >  0.6f) power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_REV);
+    //else if (i < -0.6f) power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_FWD);
+    //else power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_IDLE);
+}
+
+static void event_screen_inverter(lv_event_t * e)
+{
+	lv_event_code_t code = lv_event_get_code(e);
+
+	if(code == LV_EVENT_CLICKED) {
+		// Stop Update
+		lv_timer_del(s_timer_inv);
+
+		// Cria a próxima tela antes de carregar
+		screen_inverter_sinteck_2();
+
+		// auto_del = true vai deletar a Tela_Main automaticamente ao fim da animação
+		lv_screen_load_anim(Tela_Inv_Sinteck_2, LV_SCREEN_LOAD_ANIM_NONE, 0, 0, true);
+	 }
 }
 
 void screen_inverter_sinteck(void)
@@ -179,15 +251,18 @@ void screen_inverter_sinteck(void)
 	lv_img_set_src(img_inverter_sinteck, "S:/INVERTER_L.bin");
 	lv_obj_set_pos(img_inverter_sinteck, 0, 0);
 
+	lv_obj_add_flag(img_inverter_sinteck, LV_OBJ_FLAG_CLICKABLE);
+	lv_obj_add_event_cb(img_inverter_sinteck, event_screen_inverter, LV_EVENT_ALL, NULL);
 	//
-	power_flow_screen_init(Tela_Inv_Sinteck);
+	//power_flow_screen_init(Tela_Inv_Sinteck);
+	 power_flow_screen_create(Tela_Inv_Sinteck, &pf_screen_inverter1, s_inv1);
 
     /* Same state as the INVERTER_1 figure (stand-by / bypass) */
-    power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
-    power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
-    power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
-    power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_IDLE);
-    power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_IDLE);
+   // power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
+    //power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+    //power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    //power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_IDLE);
+    //power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_IDLE);
 
     // Label PH1+2
 	create_label_in_ph12();
@@ -620,7 +695,7 @@ void create_battery_status(void)
 	text_bat_soc = lv_label_create(Tela_Inv_Sinteck);
     lv_obj_set_width(text_bat_soc, 80);
     lv_obj_set_height(text_bat_soc, LV_SIZE_CONTENT);
-    lv_label_set_text_fmt(text_bat_soc, "%.1f %%", (double)0.0);
+    lv_label_set_text_fmt(text_bat_soc, "%.0f %%", (double)0.0);
     lv_obj_set_style_text_color(text_bat_soc, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(text_bat_soc, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(text_bat_soc, &lv_rubik_italic_bold_20, LV_PART_MAIN | LV_STATE_DEFAULT);
