@@ -122,6 +122,8 @@ static const char * TAB_TEXT[TAB_SETA_COUNT] = {
 		"SLOW DISCH."
 };
 
+static uint32_t screen_saver = 0;
+
 int32_t maplvgl(double value, double in_min, double in_max, double out_min, double out_max)
 {
     double out;
@@ -129,6 +131,18 @@ int32_t maplvgl(double value, double in_min, double in_max, double out_min, doub
     out = (value - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
 
     return (int32_t)out;
+}
+
+void sw_screen_saver(void)
+{
+	// Stop Update
+	lv_timer_del(s_timer_inv);
+
+	// Cria a próxima tela antes de carregar
+	screen_inverter_sinteck_2();
+
+	// auto_del = true vai deletar a Tela_Main automaticamente ao fim da animação
+	lv_screen_load_anim(Tela_Inv_Sinteck_2, LV_SCREEN_LOAD_ANIM_FADE_IN, 1000, 500, true);
 }
 
 static void update_inv(lv_timer_t *t)
@@ -190,36 +204,43 @@ static void update_inv(lv_timer_t *t)
 
     // Linhas
     if(r->mode == 0xBB) {
-    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_FWD);
-    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_FWD);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_LOAD], PF_STATE_FWD);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_INV],  PF_STATE_FWD);
 
-    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_INV_LOAD],  PF_STATE_IDLE);
     }
     else if(r->mode == 0xAA) {
-    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
-    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_LOAD], PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_INV],  PF_STATE_IDLE);
 
-    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_FWD);
+    	power_flow_screen_set_state(s_inv1[PF1_INV_LOAD],  PF_STATE_FWD);
     }
     else {
-    	//power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
-    	//power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_LOAD], PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_GRID_INV],  PF_STATE_IDLE);
 
-    	//power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_INV_LOAD],  PF_STATE_IDLE);
     }
     // PV
     if(r->pv1_v > 50.0f || r->pv2_v > 50.0f) {
-    	//power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_FWD);
+    	power_flow_screen_set_state(s_inv1[PF1_PV_INV],    PF_STATE_FWD);
     }
     else {
-    	//power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_IDLE);
+    	power_flow_screen_set_state(s_inv1[PF1_PV_INV],    PF_STATE_IDLE);
     }
 
     // Bateria Carga / Descarga
     float i = r->bat_chg_a - r->bat_dis_a;
-   // if (i >  0.6f) power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_REV);
-    //else if (i < -0.6f) power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_FWD);
-    //else power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_IDLE);
+    if (i >  0.6f) power_flow_screen_set_state(s_inv1[PF1_BAT_INV],   PF_STATE_REV);
+    else if (i < -0.6f) power_flow_screen_set_state(s_inv1[PF1_BAT_INV],   PF_STATE_FWD);
+    else power_flow_screen_set_state(s_inv1[PF1_BAT_INV],   PF_STATE_IDLE);
+
+    // Screen Saver 1min.
+    screen_saver++;
+    if(screen_saver > 60) {
+    	screen_saver = 0;
+    	sw_screen_saver();
+    }
 }
 
 static void event_screen_inverter(lv_event_t * e)
@@ -240,6 +261,8 @@ static void event_screen_inverter(lv_event_t * e)
 
 void screen_inverter_sinteck(void)
 {
+	screen_saver = 0;
+
     Tela_Inv_Sinteck = lv_obj_create(NULL);
 	lv_obj_clear_flag(Tela_Inv_Sinteck, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
 	lv_obj_set_style_bg_color(Tela_Inv_Sinteck, lv_color_hex(0x000000), 0);
@@ -258,11 +281,11 @@ void screen_inverter_sinteck(void)
 	 power_flow_screen_create(Tela_Inv_Sinteck, &pf_screen_inverter1, s_inv1);
 
     /* Same state as the INVERTER_1 figure (stand-by / bypass) */
-   // power_flow_screen_set_state(PF_FLOW_GRID_LOAD, PF_STATE_IDLE);
-    //power_flow_screen_set_state(PF_FLOW_GRID_INV,  PF_STATE_IDLE);
-    //power_flow_screen_set_state(PF_FLOW_INV_LOAD,  PF_STATE_IDLE);
-    //power_flow_screen_set_state(PF_FLOW_PV_INV,    PF_STATE_IDLE);
-    //power_flow_screen_set_state(PF_FLOW_BAT_INV,   PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inv1[PF1_GRID_LOAD], PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inv1[PF1_GRID_INV],  PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inv1[PF1_INV_LOAD],  PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inv1[PF1_PV_INV],    PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inv1[PF1_BAT_INV],   PF_STATE_IDLE);
 
     // Label PH1+2
 	create_label_in_ph12();
@@ -574,7 +597,7 @@ void create_label_status_fail(void)
     text_status_fail_v = lv_label_create(ui_frame_status_fail);
     lv_obj_set_width(text_status_fail_v, LV_SIZE_CONTENT);
     lv_obj_set_height(text_status_fail_v, LV_SIZE_CONTENT);
-    lv_label_set_text(text_status_fail_v, "FAIL");
+    lv_label_set_text_fmt(text_status_fail_v, "F:%02d", 15);
     lv_obj_set_style_text_color(text_status_fail_v, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_set_style_text_opa(text_status_fail_v, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -595,9 +618,16 @@ void create_label_status_fail(void)
 
 void update_label_status(uint16_t fault)
 {
+	inv_snapshot_t s;
+    inv_get_snapshot(&s);
+    const inv_realtime_t *r = &s.rt;
+
 	if(fault != 0) {
 		lv_obj_add_flag(ui_frame_status_ok, LV_OBJ_FLAG_HIDDEN);
 		lv_obj_clear_flag(ui_frame_status_fail, LV_OBJ_FLAG_HIDDEN);
+
+		// Atualiza Texto
+		lv_label_set_text_fmt(text_status_fail_v, "F:%02d", r->fault_code);
 	}
 	else {
 		lv_obj_add_flag(ui_frame_status_fail, LV_OBJ_FLAG_HIDDEN);

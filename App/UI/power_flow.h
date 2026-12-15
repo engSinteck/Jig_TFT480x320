@@ -90,6 +90,8 @@ void power_flow_set_power(lv_obj_t * flow, int32_t watts, int32_t deadband_w,
                           int32_t max_w, uint16_t slow_ms, uint16_t fast_ms,
                           pf_state_t idle_state);
 
+void power_flow_screen_set_state(lv_obj_t * flow, pf_state_t st);
+
 #ifdef __cplusplus
 }
 #endif

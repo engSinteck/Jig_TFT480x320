@@ -244,3 +244,8 @@ void power_flow_set_power(lv_obj_t * flow, int32_t watts, int32_t deadband_w,
     power_flow_set_period(flow, (uint16_t)ms);
     power_flow_set_state(flow, (watts > 0) ? PF_STATE_FWD : PF_STATE_REV);
 }
+
+void power_flow_screen_set_state(lv_obj_t * flow, pf_state_t st)
+{
+    power_flow_set_state(flow, st);
+}

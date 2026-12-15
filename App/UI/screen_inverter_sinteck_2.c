@@ -10,6 +10,7 @@
 #include "screen_inverter_sinteck.h"
 #include "power_flow.h"
 #include "power_flow_screens.h"
+#include "../src/inv_port_stm32h5.h"
 
 void create_label_pv(void);
 void create_label_acin(void);
@@ -31,15 +32,35 @@ lv_obj_t *bt_backmain_2;
 lv_obj_t *text_pv_value;
 lv_obj_t *text_acin_value;
 lv_obj_t *text_acout_value;
+lv_obj_t *text_bat_value;
 lv_obj_t *text_sts_2;
 
+static lv_timer_t *s_timer_inv_2;
+
 static lv_obj_t * s_inva[PFA_COUNT];
+
+static uint32_t screen_saver_2 = 0;
+
+void sw_screen_saver_2(void)
+{
+	// Stop Update
+	lv_timer_del(s_timer_inv_2);
+
+	// Cria a próxima tela antes de carregar
+	screen_inverter_sinteck();
+
+	// auto_del = true vai deletar a Tela_Main automaticamente ao fim da animação
+	lv_screen_load_anim(Tela_Inv_Sinteck, LV_SCREEN_LOAD_ANIM_FADE_IN, 1000, 500, true);
+}
 
 static void event_menu_back(lv_event_t * e)
 {
 	lv_event_code_t code = lv_event_get_code(e);
 
 	if(code == LV_EVENT_CLICKED) {
+		// Stop Update
+		lv_timer_del(s_timer_inv_2);
+
 		// Cria a próxima tela antes de carregar
 		screen_inverter_sinteck();
 
@@ -48,8 +69,71 @@ static void event_menu_back(lv_event_t * e)
 	 }
 }
 
+static void update_inv_2(lv_timer_t *t)
+{
+	inv_snapshot_t s;
+    inv_get_snapshot(&s);
+    const inv_realtime_t *r = &s.rt;
+
+    float out_v = r->inv_v > 50.0f ? r->inv_v : r->grid_v;
+
+	lv_label_set_text_fmt(text_pv_value,    "%.0f V", (double)(r->pv1_v + r->pv2_v));
+	lv_label_set_text_fmt(text_acin_value,  "%.0f V", (double)r->grid_v);
+	lv_label_set_text_fmt(text_acout_value, "%.0f V", (double)out_v);
+	lv_label_set_text_fmt(text_bat_value,   "%.1f V", (double)r->bat_v);
+
+	// Linhas
+    // PV
+    if(r->pv1_v > 50.0f || r->pv2_v > 50.0f) {
+    	power_flow_screen_set_state(s_inva[PFA_PV_INV],    PF_STATE_FWD);
+    }
+    else {
+    	power_flow_screen_set_state(s_inva[PFA_PV_INV],    PF_STATE_IDLE);
+    }
+
+    // Linhas
+    if(r->mode == 0xBB) {
+        power_flow_screen_set_state(s_inva[PFA_GRID_LOAD], PF_STATE_FWD);
+        power_flow_screen_set_state(s_inva[PFA_GRID_INV],  PF_STATE_FWD);
+
+        power_flow_screen_set_state(s_inva[PFA_INV_LOAD],  PF_STATE_IDLE);
+    }
+    else if(r->mode == 0xAA) {
+        power_flow_screen_set_state(s_inva[PFA_GRID_LOAD], PF_STATE_IDLE);
+        power_flow_screen_set_state(s_inva[PFA_GRID_INV],  PF_STATE_IDLE);
+
+        power_flow_screen_set_state(s_inva[PFA_INV_LOAD],  PF_STATE_FWD);
+    }
+    else {
+        power_flow_screen_set_state(s_inva[PFA_GRID_LOAD], PF_STATE_IDLE);
+        power_flow_screen_set_state(s_inva[PFA_GRID_INV],  PF_STATE_IDLE);
+
+        power_flow_screen_set_state(s_inva[PFA_INV_LOAD],  PF_STATE_IDLE);
+    }
+
+    // Bateria Carga / Descarga
+    float i = r->bat_chg_a - r->bat_dis_a;
+
+    power_flow_screen_set_state(s_inva[PFA_BAT_INV],   PF_STATE_IDLE);
+    power_flow_screen_set_state(s_inva[PFA_INV_BAT],   PF_STATE_IDLE);
+
+    if (i >  0.6f) power_flow_screen_set_state(s_inva[PFA_BAT_INV],   PF_STATE_REV);
+    else if (i < -0.6f) power_flow_screen_set_state(s_inva[PFA_INV_BAT],   PF_STATE_FWD);
+    else power_flow_screen_set_state(s_inva[PFA_INV_BAT],   PF_STATE_IDLE);
+
+	//
+	screen_saver_2++;
+    screen_saver_2++;
+    if(screen_saver_2 > 60) {
+    	screen_saver_2 = 0;
+    	sw_screen_saver_2();
+    }
+}
+
 void screen_inverter_sinteck_2(void)
 {
+	screen_saver_2 = 0;
+
     Tela_Inv_Sinteck_2 = lv_obj_create(NULL);
 	lv_obj_clear_flag(Tela_Inv_Sinteck_2, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
 	lv_obj_set_style_bg_color(Tela_Inv_Sinteck_2, lv_color_hex(0x000000), 0);
@@ -84,13 +168,13 @@ void screen_inverter_sinteck_2(void)
 
     power_flow_screen_create(Tela_Inv_Sinteck_2, &pf_screen_inverter_a, s_inva);
 
-    power_flow_set_power(s_inva[PFA_GRID_LOAD], 0, 20, 6500, 250, 250, PF_STATE_FWD);
-    power_flow_set_power(s_inva[PFA_GRID_INV],  0, 20, 6500, 250, 250, PF_STATE_FWD);
-    power_flow_set_power(s_inva[PFA_INV_LOAD],  0, 20, 6500, 250, 250, PF_STATE_FWD);
-    power_flow_set_power(s_inva[PFA_PV_INV],    0, 20, 6500, 250, 250, PF_STATE_FWD);
+    power_flow_set_power(s_inva[PFA_GRID_LOAD], 0, 20, 6500, 250, 250, PF_STATE_IDLE);
+    power_flow_set_power(s_inva[PFA_GRID_INV],  0, 20, 6500, 250, 250, PF_STATE_IDLE);
+    power_flow_set_power(s_inva[PFA_INV_LOAD],  0, 20, 6500, 250, 250, PF_STATE_IDLE);
+    power_flow_set_power(s_inva[PFA_PV_INV],    0, 20, 6500, 250, 250, PF_STATE_IDLE);
 
-    power_flow_set_power(s_inva[PFA_BAT_INV],   0, 20, 5000, 250, 250, PF_STATE_FWD);
-    power_flow_set_power(s_inva[PFA_INV_BAT],   0, 20, 5000, 250, 250, PF_STATE_FWD);
+    power_flow_set_power(s_inva[PFA_BAT_INV],   0, 20, 5000, 250, 250, PF_STATE_IDLE);
+    power_flow_set_power(s_inva[PFA_INV_BAT],   0, 20, 5000, 250, 250, PF_STATE_IDLE);
 
     // Labels Text
     create_label_pv();
@@ -98,6 +182,9 @@ void screen_inverter_sinteck_2(void)
     create_label_acout();
     create_label_storage();
     create_label_indic_2();
+
+    s_timer_inv_2 = lv_timer_create(update_inv_2, 1000, NULL);
+    update_inv_2(s_timer_inv_2);
 }
 
 void create_label_pv(void)
@@ -145,7 +232,7 @@ void create_label_acin(void)
     lv_obj_set_style_text_opa(text_acin_value, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(text_acin_value, &lv_rubik_regular_32, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(text_acin_value, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_pos(text_acin_value, 78, 204);
+    lv_obj_set_pos(text_acin_value, 80, 204);
 }
 
 void create_label_acout(void)
@@ -174,7 +261,7 @@ void create_label_acout(void)
 
 void create_label_storage(void)
 {
-	// Text AC-IN
+	// Text STORAGE
     lv_obj_t * text_acin = lv_label_create(Tela_Inv_Sinteck_2);
     lv_obj_set_width(text_acin, LV_SIZE_CONTENT);
     lv_obj_set_height(text_acin, LV_SIZE_CONTENT);
@@ -184,16 +271,16 @@ void create_label_storage(void)
     lv_obj_set_style_text_font(text_acin, &lv_rubik_bold_12, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_pos(text_acin, 100, 260);
 
-    // Text AC IN
-    text_acin_value = lv_label_create(Tela_Inv_Sinteck_2);
-    lv_obj_set_width(text_acin_value, 110);
-    lv_obj_set_height(text_acin_value, LV_SIZE_CONTENT);
-    lv_label_set_text_fmt(text_acin_value, "%.1f V", (double)0.0);
-    lv_obj_set_style_text_color(text_acin_value, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_opa(text_acin_value, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(text_acin_value, &lv_rubik_regular_32, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(text_acin_value, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_pos(text_acin_value, 78, 278);
+    // Text Battery Value
+    text_bat_value = lv_label_create(Tela_Inv_Sinteck_2);
+    lv_obj_set_width(text_bat_value, 110);
+    lv_obj_set_height(text_bat_value, LV_SIZE_CONTENT);
+    lv_label_set_text_fmt(text_bat_value, "%.1f V", (double)0.0);
+    lv_obj_set_style_text_color(text_bat_value, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(text_bat_value, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(text_bat_value, &lv_rubik_regular_32, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(text_bat_value, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_pos(text_bat_value, 80, 278);
 }
 
 void create_label_indic_2(void)
